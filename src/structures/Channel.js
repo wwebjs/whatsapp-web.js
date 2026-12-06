@@ -175,7 +175,7 @@ class Channel extends Base {
      * Updates available reactions to use in the channel
      *
      * Valid values for passing to the method are:
-     * 0 for NONE reactions to be avaliable
+     * 0 for NONE reactions to be available
      * 1 for BASIC reactions to be available: 👍, ❤️, 😂, 😮, 😢, 🙏
      * 2 for ALL reactions to be available
      * @param {number} reactionCode

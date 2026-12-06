@@ -2541,7 +2541,7 @@ class Client extends EventEmitter {
      * An object that handles the result for {@link createChannel} method
      * @typedef {Object} CreateChannelResult
      * @property {string} title A channel title
-     * @property {ChatId} nid An object that handels the newly created channel ID
+     * @property {ChatId} nid An object that handles the newly created channel ID
      * @property {string} nid.server 'newsletter'
      * @property {string} nid.user 'XXXXXXXXXX'
      * @property {string} nid._serialized 'XXXXXXXXXX@newsletter'
@@ -2727,14 +2727,14 @@ class Client extends EventEmitter {
      *
      * @param {Object} searchOptions Search options
      * @param {string} [searchOptions.searchText = ''] Text to search
-     * @param {Array<string>} [searchOptions.countryCodes = [your local region]] Array of country codes in 'ISO 3166-1 alpha-2' standart (@see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) to search for channels created in these countries
+     * @param {Array<string>} [searchOptions.countryCodes = [your local region]] Array of country codes in 'ISO 3166-1 alpha-2' standard (@see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) to search for channels created in these countries
      * @param {boolean} [searchOptions.skipSubscribedNewsletters = false] If true, channels that user is subscribed to won't appear in found channels
      * @param {number} [searchOptions.view = 0] View type, makes sense only when the searchText is empty. Valid values to provide are:
      * 0 for RECOMMENDED channels
      * 1 for TRENDING channels
      * 2 for POPULAR channels
      * 3 for NEW channels
-     * @param {number} [searchOptions.limit = 50] The limit of found channels to be appear in the returnig result
+     * @param {number} [searchOptions.limit = 50] The limit of found channels to be appear in the returning result
      * @returns {Promise<Array<Channel>>} Returns an array of Channel objects or an empty array if no channels were found
      */
     async searchChannels(searchOptions = {}) {

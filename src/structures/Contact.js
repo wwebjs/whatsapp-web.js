@@ -55,7 +55,7 @@ class Contact extends Base {
         this.name = data.name;
 
         /**
-         * The name that the contact has configured to be shown publically
+         * The name that the contact has configured to be shown publicly
          * @type {string}
          */
         this.pushname = data.pushname;
