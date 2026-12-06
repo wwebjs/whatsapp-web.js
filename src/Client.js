@@ -246,22 +246,58 @@ class Client extends EventEmitter {
                             ',' +
                             platform;
 
-                        const onRefChange = (_, ref) => {
-                            if (ref == null) return;
-                            window.onQRChangedEvent(getQR(ref));
+                        let lastQR = null;
+                        let paintedQRSeen = false;
+
+                        const emitQR = (code) => {
+                            if (!code || code === lastQR) return;
+                            lastQR = code;
+                            window.onQRChangedEvent(code);
                         };
 
-                        window.onQRChangedEvent(
-                            getQR(window.require('WAWebConnModel').Conn.ref),
-                        ); // initial qr
+                        const emitPaintedQR = () => {
+                            const holder = document.querySelector('[data-ref]');
+                            const code = holder?.getAttribute('data-ref');
+                            if (!code || !holder.querySelector('canvas')) {
+                                return false;
+                            }
+                            paintedQRSeen = true;
+                            emitQR(code);
+                            return true;
+                        };
+
+                        const onRefChange = (_, ref) => {
+                            if (ref == null) return;
+                            // Recent WhatsApp Web builds paint a prefixed QR code.
+                            // Keep the reconstructed value only as a fallback.
+                            if (!emitPaintedQR() && !paintedQRSeen) {
+                                emitQR(getQR(ref));
+                            }
+                        };
+
+                        if (!emitPaintedQR()) {
+                            const ref = window.require('WAWebConnModel').Conn.ref;
+                            if (ref) emitQR(getQR(ref));
+                        } // initial qr
                         window
                             .require('WAWebConnModel')
                             .Conn.on('change:ref', onRefChange); // future QR changes
+
+                        const qrObserver = new MutationObserver(() => {
+                            emitPaintedQR();
+                        });
+                        qrObserver.observe(document.body, {
+                            subtree: true,
+                            childList: true,
+                            attributes: true,
+                            attributeFilter: ['data-ref'],
+                        });
 
                         // Remove QR listener once authentication succeeds
                         window
                             .require('WAWebBackendEventBus')
                             .BackendEventBus.on('open_socket_stream', () => {
+                                qrObserver.disconnect();
                                 window
                                     .require('WAWebConnModel')
                                     .Conn.off('change:ref', onRefChange);
@@ -279,9 +315,16 @@ class Client extends EventEmitter {
                         !pairWithPhoneNumber.phoneNumber
                     ) {
                         // refresh qr code
-                        await this.pupPage.evaluate(() => {
-                            window.require('WAWebCmd').Cmd.refreshQR();
-                        });
+                        await this.pupPage
+                            .evaluate(() => {
+                                const bus = window.require('WAWebBackendEventBus')
+                                    .BackendEventBus;
+                                if (typeof bus?.triggerRefreshQR === 'function') {
+                                    return bus.triggerRefreshQR();
+                                }
+                                return window.require('WAWebCmd').Cmd.refreshQR();
+                            })
+                            .catch(() => {});
                     }
                 },
             );
