@@ -1278,6 +1278,8 @@ declare namespace WAWebJS {
         pollOptions: string[];
         /** False for a single choice poll, true for a multiple choice poll */
         allowMultipleAnswers: boolean;
+        /** When the poll closes, in milliseconds since epoch (undefined if it never closes) */
+        pollEndTime?: number;
         /** The start time of the event in timestamp (10 digits) */
         eventStartTime: number;
         /** The end time of the event in timestamp (10 digits) */
@@ -1419,6 +1421,8 @@ declare namespace WAWebJS {
     export interface PollSendOptions {
         /** False for a single choice poll, true for a multiple choice poll (false by default) */
         allowMultipleAnswers?: boolean;
+        /** When the poll closes: a Date or a millisecond timestamp in the future. Votes cast after it are rejected. The poll never closes if omitted */
+        endTime?: Date | number;
         /**
          * The custom message secret, can be used as a poll ID
          * @note It has to be a unique vector with a length of 32

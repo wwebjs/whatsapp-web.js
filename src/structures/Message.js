@@ -335,6 +335,8 @@ class Message extends Base {
             this.allowMultipleAnswers = Boolean(
                 !data.pollSelectableOptionsCount,
             );
+            /** Poll end time in milliseconds since epoch, undefined if the poll never closes */
+            this.pollEndTime = data.pollEndTime ?? undefined;
             this.pollInvalidated = data.pollInvalidated;
             this.isSentCagPollCreation = data.isSentCagPollCreation;
             this.messageSecret = data.messageSecret
