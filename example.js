@@ -437,6 +437,12 @@ client.on('message', async (msg) => {
                 allowMultipleAnswers: true,
             }),
         );
+        /** To close the poll automatically, pass an end time (Date or ms timestamp): */
+        await msg.reply(
+            new Poll('Lunch today?', ['Pizza', 'Salad'], {
+                endTime: Date.now() + 60 * 60 * 1000,
+            }),
+        );
         /**
          * You can provide a custom message secret, it can be used as a poll ID:
          * @note It has to be a unique vector with a length of 32
