@@ -51,7 +51,9 @@ Poll._toEndTimeMs = (value) => {
     if (value === undefined || value === null) return undefined;
     const ms = value instanceof Date ? value.getTime() : value;
     if (!Number.isFinite(ms) || ms <= Date.now()) {
-        throw new RangeError('Poll endTime must be a Date or a millisecond timestamp in the future');
+        throw new RangeError(
+            'Poll endTime must be a Date or a millisecond timestamp in the future',
+        );
     }
     return ms;
 };
