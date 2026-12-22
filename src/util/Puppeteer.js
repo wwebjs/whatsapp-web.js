@@ -1,3 +1,7 @@
+const FRAME_CLOSED_ERROR = /Target closed|Session closed/i;
+const BINDING_TIMEOUT_MS = 5000;
+const BINDING_POLLING_MS = 100;
+
 /**
  * Expose a function to the page if it does not exist
  *
@@ -17,7 +21,25 @@ async function exposeFunctionIfAbsent(page, name, fn) {
     if (exist) {
         return;
     }
-    await page.exposeFunction(name, fn);
+    try {
+        await page.exposeFunction(name, fn);
+    } catch (error) {
+        if (!FRAME_CLOSED_ERROR.test(error?.message)) throw error;
+
+        // Puppeteer registers the function in every frame, so an iframe closing
+        // meanwhile (e.g. WhatsApp's pdf-viewer) rejects the whole call. Calling
+        // exposeFunction again would throw "already exists": check instead that
+        // the main frame, the only one we need, received the binding.
+        try {
+            await page.waitForFunction(
+                (name) => !!window[name],
+                { polling: BINDING_POLLING_MS, timeout: BINDING_TIMEOUT_MS },
+                name,
+            );
+        } catch {
+            throw error;
+        }
+    }
 }
 
 module.exports = { exposeFunctionIfAbsent };
