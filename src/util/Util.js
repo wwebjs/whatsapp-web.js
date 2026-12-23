@@ -115,8 +115,6 @@ class Util {
                     '-preset',
                     'default',
                     '-an',
-                    '-vsync',
-                    '0',
                     '-s',
                     '512:512',
                 ])
