@@ -221,6 +221,15 @@ declare namespace WAWebJS {
             options?: { comment?: string },
         ): Promise<boolean>;
 
+        /** Starts a voice or video call */
+        startCall(
+            chatId: string,
+            options?: { isVideo?: boolean },
+        ): Promise<void>;
+
+        /** Returns the active call, if any */
+        getActiveCall(): Promise<Call | null>;
+
         /** Searches for messages */
         searchMessages(
             query: string,
@@ -2457,6 +2466,9 @@ declare namespace WAWebJS {
 
         /** Reject the call */
         reject: () => Promise<void>;
+
+        /** Ends the call, if it is the active one */
+        end: () => Promise<boolean>;
     }
 
     /** Message type List */
