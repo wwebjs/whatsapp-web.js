@@ -1722,6 +1722,34 @@ class Client extends EventEmitter {
     }
 
     /**
+     * Starts a voice or video call
+     * @param {string} chatId
+     * @param {Object} [options]
+     * @param {boolean} [options.isVideo=false]
+     * @returns {Promise<void>}
+     */
+    async startCall(chatId, { isVideo = false } = {}) {
+        await this.pupPage.evaluate(
+            async (chatId, isVideo) => {
+                await window.WWebJS.startCall(chatId, isVideo);
+            },
+            chatId,
+            isVideo,
+        );
+    }
+
+    /**
+     * Returns the active call, if any
+     * @returns {Promise<?Call>}
+     */
+    async getActiveCall() {
+        const data = await this.pupPage.evaluate(() =>
+            window.WWebJS.getActiveCall(),
+        );
+        return data ? new Call(this, data) : null;
+    }
+
+    /**
      * Searches for messages
      * @param {string} query
      * @param {Object} [options]
