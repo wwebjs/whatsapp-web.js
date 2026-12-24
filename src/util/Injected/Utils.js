@@ -1358,6 +1358,52 @@ exports.LoadUtils = () => {
         await window.require('WADeprecatedSendIq').deprecatedCastStanza(stanza);
     };
 
+    window.WWebJS.startCall = async (chatId, isVideo) => {
+        const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
+        if (!chat) throw new Error(`Chat not found: ${chatId}`);
+
+        const voip = window.require('WAWebVoipStartCall');
+        if (chat.id.isGroup()) {
+            await voip.startWAWebVoipGroupCallFromChat(chat, isVideo, 25, 5);
+        } else {
+            await voip.startWAWebVoipCall(
+                chat.contact.id,
+                isVideo,
+                0,
+                0,
+                null,
+                { entryTrust: 'user_gesture' },
+            );
+        }
+    };
+
+    window.WWebJS.getActiveCall = () => {
+        const call = window.require('WAWebCallCollection')?.activeCall;
+        if (!call) return null;
+
+        return {
+            id: call.id,
+            peerJid: call.peerJid?._serialized || call.peerJid?.$1,
+            isVideo: Boolean(call.isVideo),
+            isGroup: Boolean(call.isGroup),
+            outgoing: call.outgoing,
+        };
+    };
+
+    window.WWebJS.endCall = async (id) => {
+        const active = window.require('WAWebCallCollection')?.activeCall;
+        if (!active || active.id !== id) return false;
+
+        const stack = await window
+            .require('WAWebVoipStackInterface')
+            .getVoipStackInterface();
+        if (stack?.type !== 'web') return false;
+
+        const { EndCallReason } = window.require('WAWebVoipSignalingEnums');
+        await stack.endCall(EndCallReason.Self, true);
+        return true;
+    };
+
     window.WWebJS.cropAndResizeImage = async (media, options = {}) => {
         if (!media.mimetype.includes('image'))
             throw new Error('Media is not an image');
