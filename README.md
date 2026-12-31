@@ -12,8 +12,6 @@
                 src="https://img.shields.io/npm/d18m/whatsapp-web.js" /></a>
         <a href="https://github.com/wwebjs/whatsapp-web.js/graphs/contributors"><img alt="GitHub contributors"
                 src="https://img.shields.io/github/contributors-anon/wwebjs/whatsapp-web.js" /></a>
-        <a href="https://depfu.com/github/wwebjs/whatsapp-web.js?project_id=9765"><img
-                src="https://badges.depfu.com/badges/4a65a0de96ece65fdf39e294e0c8dcba/overview.svg" alt="Depfu" /></a>
         <a href="https://discord.wwebjs.dev"><img
                 src="https://img.shields.io/discord/698610475432411196.svg?logo=discord" alt="Discord server" /></a>
     </p>
@@ -41,7 +39,7 @@ yarn add whatsapp-web.js
 pnpm add whatsapp-web.js
 ```
 
-Having trouble installing? Take a peak at the [Guide][guide] for more detailed instructions.
+Having trouble installing? Take a peek at the [Guide][guide] for more detailed instructions.
 
 ## Example usage
 
@@ -84,8 +82,8 @@ For more details on saving and restoring sessions, check out the [Authentication
 | Receive media (images/audio/video/documents)     | ✅                                           |
 | Send contact cards                               | ✅                                           |
 | Send location                                    | ✅                                           |
-| Send buttons                                     | ❌ [(DEPRECATED)][deprecated-video]          |
-| Send lists                                       | ❌ [(DEPRECATED)][deprecated-video]          |
+| Send buttons                                     | ❌ (DEPRECATED)                              |
+| Send lists                                       | ❌ (DEPRECATED)                              |
 | Receive location                                 | ✅                                           |
 | Message replies                                  | ✅                                           |
 | Join groups by invite                            | ✅                                           |
@@ -150,8 +148,7 @@ limitations under the License.
 [examples]: https://github.com/wwebjs/whatsapp-web.js/blob/main/example.js
 [auth-strategies]: https://wwebjs.dev/guide/creating-your-bot/authentication.html
 [google-chrome]: https://wwebjs.dev/guide/creating-your-bot/handling-attachments.html#caveat-for-sending-videos-and-gifs
-[deprecated-video]: https://www.youtube.com/watch?v=hv1R1rLeVVE
-[gitHub-sponsors]: https://github.com/sponsors/wwebjs
+[gitHub-sponsors]: https://github.com/sponsors/pedroslopez
 [support-payPal]: https://www.paypal.me/psla/
 [contributing]: .github/CONTRIBUTING.md
 [whatsapp]: https://whatsapp.com

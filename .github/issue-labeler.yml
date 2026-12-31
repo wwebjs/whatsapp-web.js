@@ -1,4 +1,4 @@
-documentation:
+docs:
     - "\\b(doc|docs|readme|documentation|typo|example|guide)s?\\b"
 security:
     - "\\b(vulnerability|xss|csrf|security|exploit|attack|inject)s?\\b"

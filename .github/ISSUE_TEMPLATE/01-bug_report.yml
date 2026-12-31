@@ -5,7 +5,7 @@ body:
     - type: markdown
       attributes:
           value: |
-              Thanks for taking the time to report a bug! Please check the [issue tracker](https://github.com/wwebjs/wwebjs/issues) before submitting.
+              Thanks for taking the time to report a bug! Please check the [issue tracker](https://github.com/wwebjs/whatsapp-web.js/issues) before submitting.
 
               > [!CAUTION]
               > - **Report only issues related to the `whatsapp-web.js` library!**
@@ -80,7 +80,7 @@ body:
       id: auth_type
       attributes:
           label: Authentication Strategy
-          description: What authenctication strategy are you using?
+          description: What authentication strategy are you using?
           options:
               - LocalAuth
               - RemoteAuth
