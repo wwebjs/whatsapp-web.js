@@ -979,7 +979,11 @@ class Message extends Base {
                     startTime: startTimeTs,
                     endTime: eventSendOptions.endTimeTs,
                     location: eventSendOptions.location,
-                    callType: eventSendOptions.callType,
+                    // WhatsApp creates a video link for any callType other than 'voice'
+                    callType:
+                        eventSendOptions.callType === 'none'
+                            ? undefined
+                            : eventSendOptions.callType,
                     isEventCanceled: eventSendOptions.isEventCanceled,
                 };
 
