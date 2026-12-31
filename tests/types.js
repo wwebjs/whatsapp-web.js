@@ -5,8 +5,6 @@ const { expect } = require('chai');
 const lib = require('..');
 
 const TYPES_PATH = path.join(__dirname, '..', 'index.d.ts');
-const UNTYPED_EXPORTS = ['version'];
-const TYPES_WITHOUT_EXPORT = ['AuthStrategy', 'Reaction'];
 
 describe('index.d.ts', function () {
     let program, checker, typedExports;
@@ -42,7 +40,7 @@ describe('index.d.ts', function () {
         const untyped = Object.keys(lib).filter(
             (name) => !typed.includes(name),
         );
-        expect(untyped).to.have.members(UNTYPED_EXPORTS);
+        expect(untyped).to.deep.equal([]);
     });
 
     it('only describes values that the library exports', function () {
@@ -50,7 +48,23 @@ describe('index.d.ts', function () {
             .filter(({ flags }) => flags & ts.SymbolFlags.Value)
             .map(({ name }) => name)
             .filter((name) => !(name in lib));
-        expect(missing).to.have.members(TYPES_WITHOUT_EXPORT);
+        expect(missing).to.deep.equal([]);
+    });
+
+    it('lets subclasses override class methods', function () {
+        const properties = typedExports
+            .filter(({ flags }) => flags & ts.SymbolFlags.Class)
+            .flatMap(({ name, members }) =>
+                [...members.values()]
+                    .filter(
+                        (member) =>
+                            member.flags & ts.SymbolFlags.Property &&
+                            checker.getTypeOfSymbol(member).getCallSignatures()
+                                .length,
+                    )
+                    .map((member) => `${name}.${member.name}`),
+            );
+        expect(properties).to.deep.equal([]);
     });
 
     it('has the same enum values as the library', function () {

@@ -36,9 +36,9 @@ declare namespace WAWebJS {
         demoteChannelAdmin(channelId: string, userId: string): Promise<boolean>;
 
         /** Accepts a private invitation to join a group (v4 invite) */
-        acceptGroupV4Invite: (
+        acceptGroupV4Invite(
             inviteV4: InviteV4Data,
-        ) => Promise<{ status: number }>;
+        ): Promise<{ status: number }>;
 
         /**Returns an object with information about the invite code's group */
         getInviteInfo(inviteCode: string): Promise<object>;
@@ -786,19 +786,19 @@ declare namespace WAWebJS {
      * Base class which all authentication strategies extend
      */
     export abstract class AuthStrategy {
-        setup: (client: Client) => void;
-        beforeBrowserInitialized: () => Promise<void>;
-        afterBrowserInitialized: () => Promise<void>;
-        onAuthenticationNeeded: () => Promise<{
+        setup(client: Client): void;
+        beforeBrowserInitialized(): Promise<void>;
+        afterBrowserInitialized(): Promise<void>;
+        onAuthenticationNeeded(): Promise<{
             failed?: boolean;
             restart?: boolean;
             failureEventPayload?: any;
         }>;
-        getAuthEventPayload: () => Promise<any>;
-        afterAuthReady: () => Promise<void>;
-        disconnect: () => Promise<void>;
-        destroy: () => Promise<void>;
-        logout: () => Promise<void>;
+        getAuthEventPayload(): Promise<any>;
+        afterAuthReady(): Promise<void>;
+        disconnect(): Promise<void>;
+        destroy(): Promise<void>;
+        logout(): Promise<void>;
     }
 
     /**
@@ -988,6 +988,9 @@ declare namespace WAWebJS {
             options?: MessageSendOptions,
         ) => Promise<Message>;
     }
+
+    /** Library version */
+    export const version: string;
 
     /** whatsapp web url */
     export const WhatsWebURL: string;
