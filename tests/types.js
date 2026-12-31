@@ -1,37 +1,47 @@
 const path = require('path');
-const ts = require('typescript');
 const { expect } = require('chai');
 
 const lib = require('..');
 
+const NODE_MAJOR = Number(process.versions.node.split('.')[0]);
 const TYPES_PATH = path.join(__dirname, '..', 'index.d.ts');
 
 describe('index.d.ts', function () {
-    let program, checker, typedExports;
+    let ts, api, program, checker, typedExports;
 
-    before(function () {
+    before(async function () {
+        // The TypeScript API needs Node.js 20.16 or later
+        if (NODE_MAJOR < 22) this.skip();
         this.timeout(30000);
-        program = ts.createProgram([TYPES_PATH], {
+        ts = await import('typescript/sync');
+        api = new ts.API({ cwd: path.dirname(TYPES_PATH) });
+        program = api.createProgram([TYPES_PATH], {
             noEmit: true,
             strict: true,
             // InterfaceController is imported from a file without types
             noImplicitAny: false,
             module: ts.ModuleKind.Node16,
             target: ts.ScriptTarget.ES2022,
+            types: ['node'],
         });
-        checker = program.getTypeChecker();
+        checker = program.getProject().checker;
         typedExports = checker.getExportsOfModule(
             checker.getSymbolAtLocation(program.getSourceFile(TYPES_PATH)),
         );
     });
 
+    after(function () {
+        api?.close();
+    });
+
     it('compiles', function () {
         this.timeout(30000);
-        const errors = ts
-            .getPreEmitDiagnostics(program, program.getSourceFile(TYPES_PATH))
-            .map(({ messageText }) =>
-                ts.flattenDiagnosticMessageText(messageText, '\n'),
-            );
+        const errors = [
+            ...program.getProgramDiagnostics(),
+            ...program.getGlobalDiagnostics(),
+            ...program.getSyntacticDiagnostics(TYPES_PATH),
+            ...program.getSemanticDiagnostics(TYPES_PATH),
+        ].map((diagnostic) => ts.flattenDiagnosticMessage(diagnostic, '\n'));
         expect(errors).to.deep.equal([]);
     });
 
@@ -54,15 +64,15 @@ describe('index.d.ts', function () {
     it('lets subclasses override class methods', function () {
         const properties = typedExports
             .filter(({ flags }) => flags & ts.SymbolFlags.Class)
-            .flatMap(({ name, members }) =>
-                [...members.values()]
+            .flatMap((symbol) =>
+                [...symbol.getMembers().values()]
                     .filter(
                         (member) =>
                             member.flags & ts.SymbolFlags.Property &&
                             checker.getTypeOfSymbol(member).getCallSignatures()
                                 .length,
                     )
-                    .map((member) => `${name}.${member.name}`),
+                    .map((member) => `${symbol.name}.${member.name}`),
             );
         expect(properties).to.deep.equal([]);
     });
@@ -72,12 +82,14 @@ describe('index.d.ts', function () {
             ({ flags }) => flags & ts.SymbolFlags.Enum,
         );
         expect(enums).to.not.have.length(0);
-        for (const { name, exports } of enums) {
+        for (const symbol of enums) {
+            const { name } = symbol;
+            const members = symbol.getExports();
             for (const [key, value] of Object.entries(lib[name])) {
-                const member = exports.get(key);
+                const member = members.get(key);
                 expect(member, `${name}.${key}`).to.not.equal(undefined);
                 expect(
-                    checker.getConstantValue(member.valueDeclaration),
+                    checker.getConstantValue(member.valueDeclaration.resolve()),
                     `${name}.${key}`,
                 ).to.equal(value);
             }
