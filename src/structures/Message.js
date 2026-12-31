@@ -979,16 +979,22 @@ class Message extends Base {
                     startTime: startTimeTs,
                     endTime: eventSendOptions.endTimeTs,
                     location: eventSendOptions.location,
-                    callType: eventSendOptions.callType,
+                    // WhatsApp creates a video link for any callType other than 'voice'
+                    callType:
+                        eventSendOptions.callType === 'none'
+                            ? undefined
+                            : eventSendOptions.callType,
                     isEventCanceled: eventSendOptions.isEventCanceled,
                 };
 
-                await window
-                    .require('WAWebSendEventEditMsgAction')
-                    .sendEventEditMessage(eventOptions, msg);
+                const { sendEventEditMessage } =
+                    await window.WWebJS.requireLazy(
+                        'WAWebSendEventEditMsgAction',
+                    );
+                await sendEventEditMessage(eventOptions, msg);
                 const editedMsg = window
                     .require('WAWebCollections')
-                    .Msg.get(msg.id._serialized);
+                    .Msg.get(msgId);
                 return editedMsg?.serialize();
             },
             this.id._serialized,
