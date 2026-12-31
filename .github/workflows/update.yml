@@ -23,12 +23,12 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
-                  node-version: '20'
+                  node-version: '24'
 
             - name: Install dependencies
               run: npm install
@@ -40,7 +40,7 @@ jobs:
               run: echo "WA_VERSION=$(cat ./.version)" >> $GITHUB_ENV
 
             - name: Create Pull Request
-              uses: peter-evans/create-pull-request@v7
+              uses: peter-evans/create-pull-request@v8
               with:
                   branch: auto-wa-web-update/patch
                   delete-branch: true
@@ -51,4 +51,4 @@ jobs:
 
                       Tests should be run against this new version before merging.
                   labels: whatsapp change
-                  reviewers: wwebjs
+                  reviewers: pedroslopez

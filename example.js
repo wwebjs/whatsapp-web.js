@@ -156,14 +156,14 @@ client.on('message', async (msg) => {
          */
         console.log(result);
     } else if (msg.body === '!creategroup') {
-        const partitipantsToAdd = [
+        const participantsToAdd = [
             'number1@c.us',
             'number2@c.us',
             'number3@c.us',
         ];
         const result = await client.createGroup(
             'Group Title',
-            partitipantsToAdd,
+            participantsToAdd,
         );
         /**
          * The example of the {@link result} output:

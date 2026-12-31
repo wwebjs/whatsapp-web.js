@@ -742,7 +742,7 @@ declare namespace WAWebJS {
          * Valid value are: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'
          */
         browserName?: string;
-        /** Object with proxy autentication requirements @default: undefined */
+        /** Object with proxy authentication requirements @default: undefined */
         proxyAuthentication?:
             | { username: string; password: string }
             | undefined;

@@ -80,7 +80,7 @@ body:
       id: auth_type
       attributes:
           label: Authentication Strategy
-          description: What authenctication strategy are you using?
+          description: What authentication strategy are you using?
           options:
               - LocalAuth
               - RemoteAuth

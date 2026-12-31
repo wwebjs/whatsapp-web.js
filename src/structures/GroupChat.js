@@ -58,7 +58,7 @@ class GroupChat extends Chat {
      * @typedef {Object} AddParticipantsResult
      * @property {number} code The code of the result
      * @property {string} message The result message
-     * @property {boolean} isInviteV4Sent Indicates if the inviteV4 was sent to the partitipant
+     * @property {boolean} isInviteV4Sent Indicates if the inviteV4 was sent to the participant
      */
 
     /**
