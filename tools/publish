@@ -73,13 +73,20 @@ npm version $VERSION_ARGS --no-git-tag-version
 NEW_VERSION=$(cat package.json | jq -r .version)
 echo "New Version: $NEW_VERSION"
 
-echo ""
-echo "-----> GENERATE DOCS"
-echo ""
-
 npm install
 
-npm run generate-docs
+COMMIT_MESSAGE="chore(v${NEW_VERSION}): bump version"
+
+# docs/ on main is the live docs site, so keep it on the latest stable release.
+if [[ "$PRERELEASE" == "false" ]]; then
+  echo ""
+  echo "-----> GENERATE DOCS"
+  echo ""
+
+  npm run generate-docs
+
+  COMMIT_MESSAGE="$COMMIT_MESSAGE and generate docs"
+fi
 
 echo ""
 echo "-----> PUSH TO NPM"
@@ -93,7 +100,7 @@ echo ""
 
 git add .
 
-git commit -am "chore(v${NEW_VERSION}): bump version and generate docs"
+git commit -am "$COMMIT_MESSAGE"
 
 git tag "v${NEW_VERSION}"
 
