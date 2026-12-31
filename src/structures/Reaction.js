@@ -18,7 +18,7 @@ class Reaction extends Base {
          * Reaction ID
          * @type {object}
          */
-        this.id = data.msgKey;
+        this.id = Base._normalizeId(data.msgKey);
         /**
          * Orphan
          * @type {number}
@@ -48,7 +48,7 @@ class Reaction extends Base {
          * Message ID
          * @type {object}
          */
-        this.msgId = data.parentMsgKey;
+        this.msgId = Base._normalizeId(data.parentMsgKey);
         /**
          * Sender ID
          * @type {string}
