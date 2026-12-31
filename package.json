@@ -70,7 +70,7 @@
     },
     "optionalDependencies": {
         "archiver": "7.0.1",
-        "fs-extra": "11.3.4",
+        "fs-extra": "11.4.1",
         "unzipper": "0.12.5"
     }
 }
