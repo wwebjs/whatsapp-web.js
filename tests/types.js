@@ -1,139 +1,98 @@
-const { spawnSync } = require('child_process');
-const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { expect } = require('chai');
 
 const lib = require('..');
 
-const ROOT = path.join(__dirname, '..');
-const TYPES_PATH = path.join(ROOT, 'index.d.ts');
-const TSC = path.join(
-    path.dirname(require.resolve('typescript/package.json')),
-    'bin',
-    'tsc',
-);
-
-// "Class defines instance member property, but extended class defines it as
-// instance member function"
-const METHOD_TYPED_AS_PROPERTY = 'TS2425';
-
-const isClass = (value) => typeof value === 'function';
-const isEnum = (value) =>
-    typeof value === 'object' &&
-    Object.values(value).every((v) => ['string', 'number'].includes(typeof v));
-const libEntries = (predicate) =>
-    Object.entries(lib).filter(([, value]) => predicate(value));
-
-const methodNames = ({ prototype }) =>
-    Object.entries(Object.getOwnPropertyDescriptors(prototype))
-        .filter(([name, { value }]) => name !== 'constructor' && value)
-        .map(([name]) => name);
-
-const libNames = Object.keys(lib)
-    .map((name) => JSON.stringify(name))
-    .join(' | ');
-
-const SOURCES = {
-    'exports.cts': Object.keys(lib).map(
-        (name) => `export import ${name} = WAWebJS.${name};`,
-    ),
-    'values.cts': [
-        `type Missing = Exclude<keyof typeof WAWebJS, ${libNames}>;`,
-        'export const missing: Record<Missing, never> = {};',
-    ],
-    'overrides.cts': libEntries(isClass).flatMap(([name, value]) => [
-        `export declare class ${name} extends WAWebJS.${name} {`,
-        ...methodNames(value).map((method) => `${method}(...args: any): any;`),
-        '}',
-    ]),
-    'enums.cts': libEntries(isEnum).flatMap(([name, members]) =>
-        Object.entries(members).map(
-            ([key, value]) =>
-                `export const ${name}_${key}: \`\${WAWebJS.${name}.${key} & ${typeof value}}\` = '${value}';`,
-        ),
-    ),
-};
+const NODE_MAJOR = Number(process.versions.node.split('.')[0]);
+const TYPES_PATH = path.join(__dirname, '..', 'index.d.ts');
 
 describe('index.d.ts', function () {
-    let dir, errors;
+    let ts, api, program, checker, typedExports;
 
-    const errorsIn = (file) =>
-        errors
-            .filter((error) => error.file === file)
-            .map(({ message }) => message);
-    const errorsInSource = (name) => errorsIn(path.join(dir, name));
-
-    before(function () {
-        this.timeout(60000);
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wwebjs-types-'));
-        const header = `import WAWebJS = require(${JSON.stringify(path.join(ROOT, 'index'))});`;
-        const files = Object.entries(SOURCES).map(([name, lines]) => {
-            const file = path.join(dir, name);
-            fs.writeFileSync(file, [header, ...lines].join('\n'));
-            return file;
+    before(async function () {
+        // The TypeScript API needs Node.js 20.16 or later
+        if (NODE_MAJOR < 22) this.skip();
+        this.timeout(30000);
+        ts = await import('typescript/sync');
+        api = new ts.API({ cwd: path.dirname(TYPES_PATH) });
+        program = api.createProgram([TYPES_PATH], {
+            noEmit: true,
+            strict: true,
+            // InterfaceController is imported from a file without types
+            noImplicitAny: false,
+            module: ts.ModuleKind.Node16,
+            target: ts.ScriptTarget.ES2022,
+            types: ['node'],
         });
-
-        const { error, stdout, stderr } = spawnSync(
-            process.execPath,
-            [
-                TSC,
-                '--noEmit',
-                '--strict',
-                // InterfaceController is imported from a file without types
-                '--noImplicitAny',
-                'false',
-                '--module',
-                'node16',
-                '--target',
-                'es2022',
-                '--types',
-                'node',
-                '--pretty',
-                'false',
-                TYPES_PATH,
-                ...files,
-            ],
-            { cwd: ROOT, encoding: 'utf8' },
+        checker = program.getProject().checker;
+        typedExports = checker.getExportsOfModule(
+            checker.getSymbolAtLocation(program.getSourceFile(TYPES_PATH)),
         );
-        if (error) throw error;
-        // Errors without a location mean that the compiler could not run
-        if (stderr || /^error TS/m.test(stdout))
-            throw new Error(stderr || stdout);
-
-        errors = [
-            ...stdout.matchAll(/^(.+)\(\d+,\d+\): error (TS\d+: .+)$/gm),
-        ].map(([, file, message]) => ({
-            file: path.resolve(ROOT, file),
-            message: message.trim(),
-        }));
     });
 
     after(function () {
-        fs.rmSync(dir, { recursive: true, force: true });
+        api?.close();
     });
 
     it('compiles', function () {
-        expect(errorsIn(TYPES_PATH)).to.deep.equal([]);
+        this.timeout(30000);
+        const errors = [
+            ...program.getProgramDiagnostics(),
+            ...program.getGlobalDiagnostics(),
+            ...program.getSyntacticDiagnostics(TYPES_PATH),
+            ...program.getSemanticDiagnostics(TYPES_PATH),
+        ].map((diagnostic) => ts.flattenDiagnosticMessage(diagnostic, '\n'));
+        expect(errors).to.deep.equal([]);
     });
 
     it('describes everything the library exports', function () {
-        expect(errorsInSource('exports.cts')).to.deep.equal([]);
+        const typed = typedExports.map(({ name }) => name);
+        const untyped = Object.keys(lib).filter(
+            (name) => !typed.includes(name),
+        );
+        expect(untyped).to.deep.equal([]);
     });
 
     it('only describes values that the library exports', function () {
-        expect(errorsInSource('values.cts')).to.deep.equal([]);
+        const missing = typedExports
+            .filter(({ flags }) => flags & ts.SymbolFlags.Value)
+            .map(({ name }) => name)
+            .filter((name) => !(name in lib));
+        expect(missing).to.deep.equal([]);
     });
 
     it('lets subclasses override class methods', function () {
-        const properties = errorsInSource('overrides.cts').filter((message) =>
-            message.startsWith(METHOD_TYPED_AS_PROPERTY),
-        );
+        const properties = typedExports
+            .filter(({ flags }) => flags & ts.SymbolFlags.Class)
+            .flatMap((symbol) =>
+                [...symbol.getMembers().values()]
+                    .filter(
+                        (member) =>
+                            member.flags & ts.SymbolFlags.Property &&
+                            checker.getTypeOfSymbol(member).getCallSignatures()
+                                .length,
+                    )
+                    .map((member) => `${symbol.name}.${member.name}`),
+            );
         expect(properties).to.deep.equal([]);
     });
 
     it('has the same enum values as the library', function () {
-        expect(SOURCES['enums.cts']).to.not.have.length(0);
-        expect(errorsInSource('enums.cts')).to.deep.equal([]);
+        const enums = typedExports.filter(
+            ({ flags }) => flags & ts.SymbolFlags.Enum,
+        );
+        expect(enums).to.not.have.length(0);
+        for (const symbol of enums) {
+            const { name } = symbol;
+            const members = symbol.getExports();
+            for (const [key, value] of Object.entries(lib[name])) {
+                const member = members.get(key);
+                expect(member, `${name}.${key}`).to.not.equal(undefined);
+                expect(
+                    checker.getConstantValue(member.valueDeclaration.resolve()),
+                    `${name}.${key}`,
+                ).to.equal(value);
+            }
+        }
     });
 });
