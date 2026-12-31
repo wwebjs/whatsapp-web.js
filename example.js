@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { Client, Location, Poll, List, Buttons, LocalAuth } = require('./index');
+const { Client, Location, Poll, LocalAuth } = require('./index');
 
 const client = new Client({
     authStrategy: new LocalAuth(),
@@ -400,32 +400,6 @@ client.on('message', async (msg) => {
             const quotedMsg = await msg.getQuotedMessage();
             client.interface.openChatWindowAt(quotedMsg.id._serialized);
         }
-    } else if (msg.body === '!buttons') {
-        let button = new Buttons(
-            'Button body',
-            [{ body: 'bt1' }, { body: 'bt2' }, { body: 'bt3' }],
-            'title',
-            'footer',
-        );
-        client.sendMessage(msg.from, button);
-    } else if (msg.body === '!list') {
-        let sections = [
-            {
-                title: 'sectionTitle',
-                rows: [
-                    { title: 'ListItem1', description: 'desc' },
-                    { title: 'ListItem2' },
-                ],
-            },
-        ];
-        let list = new List(
-            'List body',
-            'btnText',
-            sections,
-            'Title',
-            'footer',
-        );
-        client.sendMessage(msg.from, list);
     } else if (msg.body === '!reaction') {
         await msg.react('👍');
     } else if (msg.body === '!sendpoll') {
@@ -691,7 +665,10 @@ client.on('change_state', (state) => {
 let rejectCalls = true;
 
 client.on('call', async (call) => {
-    console.log('Call received, rejecting. GOTO Line 261 to disable', call);
+    console.log(
+        'Call received, rejecting. Set rejectCalls to false to disable',
+        call,
+    );
     if (rejectCalls) await call.reject();
     await client.sendMessage(
         call.from,
