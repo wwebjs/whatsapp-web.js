@@ -19,7 +19,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                node: [18, 20, 22, 24, 26]
+                node: [20, 22, 24, 26]
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
@@ -37,12 +37,36 @@ jobs:
             - name: Run tests
               run: npm test -- --forbid-only
 
+    # The dev tools don't run on the oldest version the library supports
+    oldest:
+        name: Load on Node 18
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+              with:
+                  persist-credentials: false
+
+            - name: Install Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 18
+
+            - name: Install runtime dependencies
+              run: npm ci --omit=dev --ignore-scripts
+
+            # RemoteAuth also needs the optional dependencies
+            - name: Load the library
+              run: |
+                  node -e "new (require('.').RemoteAuth)({ store: {}, backupSyncIntervalMs: 60000 })"
+
     tests:
         name: Tests
         if: always()
-        needs: unit
+        needs: [unit, oldest]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - name: Check that every Node.js version passed
-              run: test "${{ needs.unit.result }}" = success
+              run: test "${{ needs.unit.result }} ${{ needs.oldest.result }}" = "success success"

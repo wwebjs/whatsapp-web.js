@@ -419,7 +419,7 @@ class Client extends EventEmitter {
                 ];
                 const loginRoute =
                     window.location.pathname.startsWith('/login');
-                let Socket = null;
+                let Socket;
                 if (loginRoute) {
                     Socket = window.require(
                         'WAWebBackendEventBus',
@@ -499,9 +499,6 @@ class Client extends EventEmitter {
              * @type {puppeteer.Page}
              */
             page;
-
-        browser = null;
-        page = null;
 
         await this.authStrategy.beforeBrowserInitialized();
 
