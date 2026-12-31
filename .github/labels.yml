@@ -98,9 +98,6 @@
 - name: 'dependabot'
   color: '#0366d6'
   description: 'Dependabot PR'
-- name: 'depfu'
-  color: '#0000ff'
-  description: 'Depfu PR'
 
 # Code & Build
 - name: 'tests'

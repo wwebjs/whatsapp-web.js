@@ -20,12 +20,6 @@ coverage
 # nyc test coverage
 .nyc_output
 
-# Grunt intermediate storage (http://gruntjs.com/creating-plugins#storing-task-files)
-.grunt
-
-# Bower dependency directory (https://bower.io/)
-bower_components
-
 # node-waf configuration
 .lock-wscript
 
@@ -37,7 +31,6 @@ node_modules/
 jspm_packages/
 
 # Lock files
-package-lock.json
 yarn.lock
 
 # TypeScript v1 declaration files

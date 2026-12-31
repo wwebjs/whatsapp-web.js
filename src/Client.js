@@ -1528,7 +1528,7 @@ class Client extends EventEmitter {
                 )
             ) {
                 console.warn(
-                    'Mentions with an array of Contact are now deprecated. See more at https://github.com/wwebjssapp-web.js/pull/2166.',
+                    'Mentions with an array of Contact are now deprecated. See more at https://github.com/wwebjs/whatsapp-web.js/pull/2166.',
                 );
                 options.mentions = options.mentions.map(
                     (a) => a.id._serialized,
@@ -1590,18 +1590,14 @@ class Client extends EventEmitter {
             );
             content = '';
         } else if (content instanceof Buttons) {
-            console.warn(
-                'Buttons are now deprecated. See more at https://www.youtube.com/watch?v=hv1R1rLeVVE.',
-            );
+            console.warn('Buttons are now deprecated.');
             if (content.type !== 'chat') {
                 internalOptions.attachment = content.body;
             }
             internalOptions.buttons = content;
             content = '';
         } else if (content instanceof List) {
-            console.warn(
-                'Lists are now deprecated. See more at https://www.youtube.com/watch?v=hv1R1rLeVVE.',
-            );
+            console.warn('Lists are now deprecated.');
             internalOptions.list = content;
             content = '';
         }

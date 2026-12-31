@@ -711,7 +711,7 @@ declare namespace WAWebJS {
         evalOnNewDoc?: Function;
         /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/ */
         puppeteer?: puppeteer.LaunchOptions & puppeteer.ConnectOptions;
-        /** Determines how to save and restore sessions. Will use LegacySessionAuth if options.session is set. Otherwise, NoAuth will be used. */
+        /** Determines how to save and restore sessions. Defaults to NoAuth. */
         authStrategy?: AuthStrategy;
         /** The version of WhatsApp Web to use. Use options.webVersionCache to configure how the version is retrieved. */
         webVersion?: string;
@@ -727,7 +727,7 @@ declare namespace WAWebJS {
          * @default 0 */
         takeoverTimeoutMs?: number;
         /** User agent to use in puppeteer.
-         * @default 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.109 Safari/537.36' */
+         * @default 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.67 Safari/537.36' */
         userAgent?: string;
         /** Ffmpeg path to use when formatting videos to webp while sending stickers
          * @default 'ffmpeg' */
@@ -742,7 +742,7 @@ declare namespace WAWebJS {
          * Valid value are: 'Chrome' | 'Firefox' | 'IE' | 'Opera' | 'Safari' | 'Edge'
          */
         browserName?: string;
-        /** Object with proxy autentication requirements @default: undefined */
+        /** Object with proxy authentication requirements @default: undefined */
         proxyAuthentication?:
             | { username: string; password: string }
             | undefined;
