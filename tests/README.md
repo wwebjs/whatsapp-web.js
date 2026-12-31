@@ -1,15 +1,15 @@
 # Running Tests
 
-| Tests   | Folder                   | Command             | Needs                          |
-| ------- | ------------------------ | ------------------- | ------------------------------ |
-| Offline | `tests/`, except `live/` | `npm test`          | Nothing. Also run on every PR. |
-| Live    | [`tests/live/`](./live)  | `npm run test:live` | A real WhatsApp account        |
+| Tests | Folder                   | Command             | Needs                          |
+| ----- | ------------------------ | ------------------- | ------------------------------ |
+| Unit  | `tests/`, except `live/` | `npm test`          | Nothing. Also run on every PR. |
+| Live  | [`tests/live/`](./live)  | `npm run test:live` | A real WhatsApp account        |
 
 To run a single file, use `npm run test-single -- tests/util/util.js`.
 
 ## Adding tests
 
-If the logic can be checked without WhatsApp, add an offline test. Any file outside `tests/live/` runs in CI, so it can't use a browser, an account or the internet.
+If the logic can be checked without WhatsApp, add a unit test. Any file outside `tests/live/` runs in CI, so it can't use a browser, an account or the internet.
 
 Put a test in `tests/live/` only when it needs WhatsApp Web itself. CI doesn't run those tests, so say in your PR which ones you ran.
 

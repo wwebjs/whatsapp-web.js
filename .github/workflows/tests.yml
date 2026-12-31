@@ -12,8 +12,8 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    offline:
-        name: Offline (Node ${{ matrix.node }})
+    unit:
+        name: Node ${{ matrix.node }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
         strategy:
@@ -34,15 +34,15 @@ jobs:
             - name: Install dependencies
               run: npm ci --ignore-scripts
 
-            - name: Run offline tests
+            - name: Run tests
               run: npm test -- --forbid-only
 
     tests:
         name: Tests
         if: always()
-        needs: offline
+        needs: unit
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - name: Check that every Node.js version passed
-              run: test "${{ needs.offline.result }}" = success
+              run: test "${{ needs.unit.result }}" = success
