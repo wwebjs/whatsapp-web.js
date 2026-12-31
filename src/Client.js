@@ -1919,7 +1919,6 @@ class Client extends EventEmitter {
         const res = await this.pupPage.evaluate(async (inviteCode) => {
             const { joinGroupViaInvite } = await window.WWebJS.requireLazy(
                 'WAWebGroupInviteJob',
-                'WAWebGroupInviteLinkDrawer.react',
             );
             return await joinGroupViaInvite(inviteCode);
         }, inviteCode);
@@ -2047,7 +2046,6 @@ class Client extends EventEmitter {
                 return false;
             const { setPushname } = await window.WWebJS.requireLazy(
                 'WAWebSetPushnameConnAction',
-                'WAWebProfileDrawer.react',
             );
             await setPushname(displayName);
             return true;
@@ -2448,7 +2446,6 @@ class Client extends EventEmitter {
                 try {
                     const { createGroup } = await window.WWebJS.requireLazy(
                         'WAWebGroupCreateJob',
-                        'WAWebNewGroupFlow.react',
                     );
                     createGroupResult = await createGroup(
                         {
@@ -2909,10 +2906,7 @@ class Client extends EventEmitter {
                 throw 'Invalid usage! Can only revoke the message its from own status broadcast';
 
             const { sendStatusRevokeMsgAction } =
-                await window.WWebJS.requireLazy(
-                    'WAWebRevokeStatusAction',
-                    'WAWebStatusDrawerFlow.react',
-                );
+                await window.WWebJS.requireLazy('WAWebRevokeStatusAction');
             return await sendStatusRevokeMsgAction(status, msg);
         }, messageId);
     }
@@ -3313,7 +3307,6 @@ class Client extends EventEmitter {
             async (startTimeTs, callType) => {
                 const { createEventCallLink } = await window.WWebJS.requireLazy(
                     'WAWebGenerateEventCallLink',
-                    'WAWebEventsCreateEventModalFlow.react',
                 );
                 const response = await createEventCallLink(
                     startTimeTs,

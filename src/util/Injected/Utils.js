@@ -54,17 +54,49 @@ exports.LoadUtils = () => {
     };
 
     /**
-     * Requires a module that WhatsApp Web only loads when the screen using it is first opened
-     * (e.g. the new group flow), by loading that screen's bundle first if needed
+     * Modules missing from WhatsApp Web's startup bundles, and the screen whose bundle has each one
+     */
+    const lazyModules = {
+        WAWebChatForwardMessage: 'WAWebForwardMessageFlow.react',
+        WAWebGenerateEventCallLink: 'WAWebEventsCreateEventModalFlow.react',
+        WAWebGroupCreateJob: 'WAWebNewGroupFlow.react',
+        WAWebGroupInviteJob: 'WAWebGroupInviteLinkDrawer.react',
+        WAWebMexFetchGroupInviteCodeJob: 'WAWebGroupInviteLinkDrawer.react',
+        WAWebRevokeStatusAction: 'WAWebStatusDrawerFlow.react',
+        WAWebSendEventEditMsgAction: 'WAWebEventsCreateEventModalFlow.react',
+        WAWebSetPushnameConnAction: 'WAWebProfileDrawer.react',
+    };
+
+    /**
+     * Requires a module listed in `lazyModules`, loading its screen's bundle first if needed
      * @param {string} moduleName The module to require
-     * @param {string} component The screen component whose bundle contains the module
      * @returns {Promise<Object>} The module exports
      */
-    window.WWebJS.requireLazy = async (moduleName, component) => {
-        if (!window.require(moduleName)) {
-            await window.require('JSResourceForInteraction')(component).load();
+    window.WWebJS.requireLazy = async (moduleName) => {
+        const loadedModule = window.require(moduleName);
+        if (loadedModule) return loadedModule;
+
+        const screen = lazyModules[moduleName];
+        let timer;
+        // load() never settles if WhatsApp has renamed the screen (seen on 2.3000.1061233674)
+        const timeout = new Promise((resolve) => {
+            timer = setTimeout(resolve, 30000);
+        });
+        try {
+            await Promise.race([
+                window.require('JSResourceForInteraction')(screen).load(),
+                timeout,
+            ]);
+        } finally {
+            clearTimeout(timer);
         }
-        return window.require(moduleName);
+
+        const lazyModule = window.require(moduleName);
+        if (!lazyModule)
+            throw new Error(
+                `Could not load WhatsApp Web module ${moduleName} from ${screen}`,
+            );
+        return lazyModule;
     };
 
     /**
@@ -135,7 +167,6 @@ exports.LoadUtils = () => {
         const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
         const { forwardMessages } = await window.WWebJS.requireLazy(
             'WAWebChatForwardMessage',
-            'WAWebForwardMessageFlow.react',
         );
         return await forwardMessages({
             chat: chat,
@@ -277,7 +308,6 @@ exports.LoadUtils = () => {
             if (eventSendOptions.callType !== 'none') {
                 const { createEventCallLink } = await window.WWebJS.requireLazy(
                     'WAWebGenerateEventCallLink',
-                    'WAWebEventsCreateEventModalFlow.react',
                 );
                 eventJoinLink = await createEventCallLink(
                     startTimeTs,

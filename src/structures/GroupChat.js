@@ -581,7 +581,6 @@ class GroupChat extends Chat {
                 const { fetchMexGroupInviteCode } =
                     await window.WWebJS.requireLazy(
                         'WAWebMexFetchGroupInviteCodeJob',
-                        'WAWebGroupInviteLinkDrawer.react',
                     );
                 return await fetchMexGroupInviteCode(chatId);
             } catch (err) {

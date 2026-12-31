@@ -990,7 +990,6 @@ class Message extends Base {
                 const { sendEventEditMessage } =
                     await window.WWebJS.requireLazy(
                         'WAWebSendEventEditMsgAction',
-                        'WAWebEventsCreateEventModalFlow.react',
                     );
                 await sendEventEditMessage(eventOptions, msg);
                 const editedMsg = window
