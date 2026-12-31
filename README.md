@@ -148,7 +148,7 @@ limitations under the License.
 [examples]: https://github.com/wwebjs/whatsapp-web.js/blob/main/example.js
 [auth-strategies]: https://wwebjs.dev/guide/creating-your-bot/authentication.html
 [google-chrome]: https://wwebjs.dev/guide/creating-your-bot/handling-attachments.html#caveat-for-sending-videos-and-gifs
-[gitHub-sponsors]: https://github.com/sponsors/wwebjs
+[gitHub-sponsors]: https://github.com/sponsors/pedroslopez
 [support-payPal]: https://www.paypal.me/psla/
 [contributing]: .github/CONTRIBUTING.md
 [whatsapp]: https://whatsapp.com
