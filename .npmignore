@@ -1,6 +1,7 @@
 docs/*
 .github/*
 
+.eslintrc.json
 eslint.config.mjs
 .jsdoc.json
 .editorconfig
