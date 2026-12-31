@@ -3,15 +3,12 @@ const { expect } = require('chai');
 
 const lib = require('..');
 
-const NODE_MAJOR = Number(process.versions.node.split('.')[0]);
 const TYPES_PATH = path.join(__dirname, '..', 'index.d.ts');
 
 describe('index.d.ts', function () {
     let ts, api, program, checker, typedExports;
 
     before(async function () {
-        // The TypeScript API needs Node.js 20.16 or later
-        if (NODE_MAJOR < 22) this.skip();
         this.timeout(30000);
         ts = await import('typescript/sync');
         api = new ts.API({ cwd: path.dirname(TYPES_PATH) });

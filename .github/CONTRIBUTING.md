@@ -23,7 +23,7 @@ Before creating a new issue, review the existing [issue tracker][issue-tracker] 
 To prepare your development environment:
 
 1. Fork and clone the repository, and ensure you are on the `main` branch.
-2. Run `npm install` to install all dependencies.
+2. Run `npm install` to install all dependencies. The dev tools need Node.js 22.22.1 or later.
 3. Implement your changes or improvements.
 4. Run `npm run check` to execute ESLint and Prettier checks.
 5. Run `npm test` to ensure the test suite passes.
