@@ -25,8 +25,10 @@ module.exports = {
     List: require('./src/structures/List'),
     Buttons: require('./src/structures/Buttons'),
     Broadcast: require('./src/structures/Broadcast'),
+    Reaction: require('./src/structures/Reaction'),
 
     // Auth Strategies
+    AuthStrategy: require('./src/authStrategies/BaseAuthStrategy'),
     NoAuth: require('./src/authStrategies/NoAuth'),
     LocalAuth: require('./src/authStrategies/LocalAuth'),
     RemoteAuth: require('./src/authStrategies/RemoteAuth'),

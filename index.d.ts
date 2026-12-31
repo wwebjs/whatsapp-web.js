@@ -989,6 +989,9 @@ declare namespace WAWebJS {
         ) => Promise<Message>;
     }
 
+    /** Library version */
+    export const version: string;
+
     /** whatsapp web url */
     export const WhatsWebURL: string;
 
