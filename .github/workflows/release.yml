@@ -1,6 +1,9 @@
 name: Release a New Version
 
 on:
+    schedule:
+        # Nightly alpha, skipped when nothing shippable is pending.
+        - cron: '17 8 * * *'
     workflow_dispatch:
         inputs:
             release_type:
@@ -31,23 +34,46 @@ jobs:
               uses: actions/checkout@v4
               with:
                   token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+                  # Use the branch tip, not the triggering commit, in case this
+                  # run was queued behind another release.
+                  ref: ${{ github.ref }}
+                  fetch-depth: 0
+
+            - name: Check for unreleased changes
+              id: pending
+              if: github.event_name == 'schedule'
+              run: |
+                  # Compare with the last version bump rather than the last tag,
+                  # which can be missing if a release only partly succeeded.
+                  last_bump=$(git log -1 --format=%H -G'^ *"version":' -- package.json)
+                  commits=$(git log --oneline "$last_bump"..HEAD -- src index.js index.d.ts package.json)
+                  if [[ -n "$commits" ]]; then
+                      echo "$commits"
+                  else
+                      echo "Nothing to release since $last_bump"
+                      echo "skip=true" >> "$GITHUB_OUTPUT"
+                  fi
 
             - name: Setup Node.js
+              if: steps.pending.outputs.skip != 'true'
               uses: actions/setup-node@v4
               with:
                   node-version: '24'
                   registry-url: 'https://registry.npmjs.org'
 
             - name: Configure Git
+              if: steps.pending.outputs.skip != 'true'
               run: |
                   git config --global user.email "hello@wwebjs.dev"
                   git config --global user.name "WWebJS Bot"
 
             - name: Bump version and publish to NPM
               id: publish
-              run: ./tools/publish ${{ inputs.release_type }}
+              if: steps.pending.outputs.skip != 'true'
+              run: ./tools/publish ${{ inputs.release_type || 'alpha' }}
 
             - name: Create GitHub Release
+              if: steps.pending.outputs.skip != 'true'
               uses: ncipollo/release-action@v1
               with:
                   prerelease: ${{ steps.publish.outputs.PRERELEASE }}
