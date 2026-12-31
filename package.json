@@ -63,7 +63,7 @@
         "mocha": "^11.8.2",
         "prettier": "^3.10.3",
         "sinon": "^22.1.0",
-        "typescript": "^5.9.3"
+        "typescript": "^7.1.2"
     },
     "engines": {
         "node": ">=18.0.0"
