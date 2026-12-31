@@ -5,6 +5,14 @@ docs/*
 eslint.config.mjs
 .jsdoc.json
 .editorconfig
+.env.example
+.gitattributes
+.husky/
+.lintstagedrc.json
+.prettierignore
+.prettierrc.json
+commitlint.config.js
+shell.js
 
 logs
 *.log
