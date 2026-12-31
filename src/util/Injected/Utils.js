@@ -54,6 +54,52 @@ exports.LoadUtils = () => {
     };
 
     /**
+     * Modules missing from WhatsApp Web's startup bundles, and the screen whose bundle has each one
+     */
+    const lazyModules = {
+        WAWebChatForwardMessage: 'WAWebForwardMessageFlow.react',
+        WAWebGenerateEventCallLink: 'WAWebEventsCreateEventModalFlow.react',
+        WAWebGroupCreateJob: 'WAWebNewGroupFlow.react',
+        WAWebGroupInviteJob: 'WAWebGroupInviteLinkDrawer.react',
+        WAWebMexFetchGroupInviteCodeJob: 'WAWebGroupInviteLinkDrawer.react',
+        WAWebRevokeStatusAction: 'WAWebStatusDrawerFlow.react',
+        WAWebSendEventEditMsgAction: 'WAWebEventsCreateEventModalFlow.react',
+        WAWebSetPushnameConnAction: 'WAWebProfileDrawer.react',
+    };
+
+    /**
+     * Requires a module listed in `lazyModules`, loading its screen's bundle first if needed
+     * @param {string} moduleName The module to require
+     * @returns {Promise<Object>} The module exports
+     */
+    window.WWebJS.requireLazy = async (moduleName) => {
+        const loadedModule = window.require(moduleName);
+        if (loadedModule) return loadedModule;
+
+        const screen = lazyModules[moduleName];
+        let timer;
+        // load() never settles if WhatsApp has renamed the screen (seen on 2.3000.1061233674)
+        const timeout = new Promise((resolve) => {
+            timer = setTimeout(resolve, 30000);
+        });
+        try {
+            await Promise.race([
+                window.require('JSResourceForInteraction')(screen).load(),
+                timeout,
+            ]);
+        } finally {
+            clearTimeout(timer);
+        }
+
+        const lazyModule = window.require(moduleName);
+        if (!lazyModule)
+            throw new Error(
+                `Could not load WhatsApp Web module ${moduleName} from ${screen}`,
+            );
+        return lazyModule;
+    };
+
+    /**
      * Target options object description
      * @typedef {Object} TargetOptions
      * @property {string|number} module The target module
@@ -119,7 +165,10 @@ exports.LoadUtils = () => {
                     .Msg.getMessagesById([msgId])
             )?.messages?.[0];
         const chat = await window.WWebJS.getChat(chatId, { getAsModel: false });
-        return await window.require('WAWebChatForwardMessage').forwardMessages({
+        const { forwardMessages } = await window.WWebJS.requireLazy(
+            'WAWebChatForwardMessage',
+        );
+        return await forwardMessages({
             chat: chat,
             msgs: [msg],
             multicast: true,
@@ -255,6 +304,16 @@ exports.LoadUtils = () => {
         if (options.event) {
             const { name, startTimeTs, eventSendOptions } = options.event;
             const { messageSecret } = eventSendOptions;
+            let eventJoinLink = null;
+            if (eventSendOptions.callType !== 'none') {
+                const { createEventCallLink } = await window.WWebJS.requireLazy(
+                    'WAWebGenerateEventCallLink',
+                );
+                eventJoinLink = await createEventCallLink(
+                    startTimeTs,
+                    eventSendOptions.callType,
+                );
+            }
             eventOptions = {
                 type: 'event_creation',
                 eventName: name,
@@ -266,15 +325,7 @@ exports.LoadUtils = () => {
                     degreesLongitude: 0,
                     name: eventSendOptions.location,
                 },
-                eventJoinLink:
-                    eventSendOptions.callType === 'none'
-                        ? null
-                        : await window
-                              .require('WAWebGenerateEventCallLink')
-                              .createEventCallLink(
-                                  startTimeTs,
-                                  eventSendOptions.callType,
-                              ),
+                eventJoinLink: eventJoinLink,
                 isEventCanceled: eventSendOptions.isEventCanceled,
                 messageSecret:
                     Array.isArray(messageSecret) && messageSecret.length === 32
