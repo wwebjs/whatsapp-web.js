@@ -292,7 +292,7 @@ class Message extends Base {
 
         /** Last edit message author */
         if (data.latestEditMsgKey) {
-            this.latestEditMsgKey = data.latestEditMsgKey;
+            this.latestEditMsgKey = Base._normalizeId(data.latestEditMsgKey);
         }
 
         /**
@@ -300,7 +300,9 @@ class Message extends Base {
          * Can be used to retrieve the ID of an original message that was revoked.
          */
         if (data.protocolMessageKey) {
-            this.protocolMessageKey = data.protocolMessageKey;
+            this.protocolMessageKey = Base._normalizeId(
+                data.protocolMessageKey,
+            );
         }
 
         /**

@@ -69,7 +69,7 @@ class PollVote extends Base {
          * The poll creation message id
          * @type {Object}
          */
-        this.parentMsgKey = data.parentMsgKey;
+        this.parentMsgKey = Base._normalizeId(data.parentMsgKey);
 
         return super._patch(data);
     }
