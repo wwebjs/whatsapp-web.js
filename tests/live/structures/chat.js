@@ -1,9 +1,9 @@
 const { expect } = require('chai');
 
 const helper = require('../helper');
-const Message = require('../../src/structures/Message');
-const { MessageTypes } = require('../../src/util/Constants');
-const { Contact } = require('../../src/structures');
+const Message = require('../../../src/structures/Message');
+const { MessageTypes } = require('../../../src/util/Constants');
+const { Contact } = require('../../../src/structures');
 
 const remoteId = helper.remoteId;
 

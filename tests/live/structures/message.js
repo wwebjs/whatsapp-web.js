@@ -2,7 +2,7 @@ const { expect } = require('chai');
 const sinon = require('sinon');
 
 const helper = require('../helper');
-const { Contact, Chat } = require('../../src/structures');
+const { Contact, Chat } = require('../../../src/structures');
 
 const remoteId = helper.remoteId;
 
