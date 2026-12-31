@@ -5,7 +5,8 @@
     "main": "./index.js",
     "typings": "./index.d.ts",
     "scripts": {
-        "test": "mocha tests --recursive --timeout 5000",
+        "test": "mocha tests --recursive --ignore \"tests/live/**\" --timeout 5000",
+        "test:live": "mocha tests/live --recursive --timeout 5000",
         "test-single": "mocha",
         "shell": "node --experimental-repl-await ./shell.js",
         "generate-docs": "npx jsdoc --configure .jsdoc.json --verbose",

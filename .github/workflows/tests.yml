@@ -4,25 +4,45 @@ on:
     push:
     pull_request:
 
+permissions:
+    contents: read
+
 concurrency:
     group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
     cancel-in-progress: true
 
 jobs:
-    tests:
-        name: Tests
+    offline:
+        name: Offline (Node ${{ matrix.node }})
         runs-on: ubuntu-latest
+        timeout-minutes: 10
+        strategy:
+            fail-fast: false
+            matrix:
+                node: [18, 20, 22, 24]
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
+              with:
+                  persist-credentials: false
 
-            - name: Install Node.js v20
+            - name: Install Node.js
               uses: actions/setup-node@v6
               with:
-                  node-version: 20
+                  node-version: ${{ matrix.node }}
 
             - name: Install dependencies
-              run: npm install
+              run: npm ci --ignore-scripts
 
-            - name: Run Eslint
-              run: npm run lint
+            - name: Run offline tests
+              run: npm test -- --forbid-only
+
+    tests:
+        name: Tests
+        if: always()
+        needs: offline
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Check that every Node.js version passed
+              run: test "${{ needs.offline.result }}" = success
