@@ -51,6 +51,22 @@ describe('index.d.ts', function () {
         expect(missing).to.deep.equal([]);
     });
 
+    it('lets subclasses override class methods', function () {
+        const properties = typedExports
+            .filter(({ flags }) => flags & ts.SymbolFlags.Class)
+            .flatMap(({ name, members }) =>
+                [...members.values()]
+                    .filter(
+                        (member) =>
+                            member.flags & ts.SymbolFlags.Property &&
+                            checker.getTypeOfSymbol(member).getCallSignatures()
+                                .length,
+                    )
+                    .map((member) => `${name}.${member.name}`),
+            );
+        expect(properties).to.deep.equal([]);
+    });
+
     it('has the same enum values as the library', function () {
         const enums = typedExports.filter(
             ({ flags }) => flags & ts.SymbolFlags.Enum,
