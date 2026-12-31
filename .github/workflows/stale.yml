@@ -30,7 +30,7 @@ jobs:
                   start-date: '2026-03-03T00:00:00Z'
                   remove-stale-when-updated: true
                   exempt-issue-labels: 'pinned,security,feature request,issued high'
-                  exempt-pr-labels: 'pinned,security,whatsapp change,approved,waiting for testers'
+                  exempt-pr-labels: 'pinned,security,dependencies,whatsapp change,approved,waiting for testers'
                   stale-issue-message: >
                       Marking this issue as stale due to inactivity. Comment or update the issue to
                       keep it open. It will be closed in 7 days otherwise. Thank you for your contributions.

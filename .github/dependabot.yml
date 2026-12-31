@@ -9,3 +9,17 @@ updates:
           - 'dependencies'
           - 'dependabot'
       target-branch: 'main'
+      # Major updates are left out of the groups, so each one gets its own PR.
+      groups:
+          production:
+              applies-to: version-updates
+              dependency-type: production
+              update-types: ['minor', 'patch']
+          development:
+              applies-to: version-updates
+              dependency-type: development
+              update-types: ['minor', 'patch']
+          security:
+              applies-to: security-updates
+              patterns: ['*']
+              update-types: ['minor', 'patch']
