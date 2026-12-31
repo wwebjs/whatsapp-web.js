@@ -40,28 +40,28 @@
         "mime": "3.0.0",
         "node-fetch": "2.7.0",
         "node-webpmux": "3.2.1",
-        "puppeteer": "24.38.0"
+        "puppeteer": "24.43.1"
     },
     "devDependencies": {
-        "@commitlint/cli": "^20.4.3",
-        "@commitlint/config-conventional": "^20.4.3",
-        "@eslint/js": "^9.39.4",
+        "@commitlint/cli": "^20.5.3",
+        "@commitlint/config-conventional": "^20.5.3",
+        "@eslint/js": "^9.39.5",
         "@types/node-fetch": "^2.6.13",
         "chai": "^4.5.0",
         "chai-as-promised": "^7.1.2",
         "dotenv": "^16.6.1",
-        "eslint": "^9.39.4",
-        "eslint-config-prettier": "^10.1.8",
-        "eslint-plugin-mocha": "^11.2.0",
-        "eslint-plugin-prettier": "^5.5.5",
-        "globals": "^17.4.0",
+        "eslint": "^9.39.5",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-mocha": "^11.3.0",
+        "eslint-plugin-prettier": "^5.5.7",
+        "globals": "^17.15.1",
         "husky": "^9.1.7",
         "is-ci": "^4.1.0",
-        "jsdoc": "^3.6.4",
+        "jsdoc": "^3.6.11",
         "jsdoc-baseline": "^0.1.5",
-        "lint-staged": "^16.3.2",
-        "mocha": "^11.7.5",
-        "prettier": "^3.8.1",
+        "lint-staged": "^16.4.0",
+        "mocha": "^11.8.2",
+        "prettier": "^3.10.3",
         "sinon": "^22.1.0",
         "typescript": "^5.9.3"
     },
@@ -70,7 +70,7 @@
     },
     "optionalDependencies": {
         "archiver": "7.0.1",
-        "fs-extra": "11.3.4",
+        "fs-extra": "11.4.1",
         "unzipper": "0.12.5"
     }
 }
