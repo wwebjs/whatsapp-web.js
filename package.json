@@ -1,6 +1,6 @@
 {
     "name": "whatsapp-web.js",
-    "version": "1.34.9-alpha.0",
+    "version": "1.34.9-alpha.1",
     "description": "A Node.js library for interacting with WhatsApp Web",
     "main": "./index.js",
     "typings": "./index.d.ts",
