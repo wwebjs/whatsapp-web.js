@@ -40,7 +40,7 @@
         "mime": "3.0.0",
         "node-fetch": "2.7.0",
         "node-webpmux": "3.2.1",
-        "puppeteer": "24.43.1"
+        "puppeteer": "26.3.0"
     },
     "devDependencies": {
         "@commitlint/cli": "^20.5.3",
