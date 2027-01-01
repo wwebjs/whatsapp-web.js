@@ -47,7 +47,7 @@
         "@commitlint/config-conventional": "^20.5.3",
         "@eslint/js": "^9.39.5",
         "@types/node-fetch": "^2.6.13",
-        "chai": "^4.5.0",
+        "chai": "^6.3.0",
         "chai-as-promised": "^7.1.2",
         "dotenv": "^16.6.1",
         "eslint": "^9.39.5",
