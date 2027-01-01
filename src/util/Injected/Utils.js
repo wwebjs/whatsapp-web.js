@@ -1793,20 +1793,20 @@ exports.LoadUtils = () => {
 
         if (typeof duration !== 'number') return false;
 
-        const originalFunction = window.require(
-            'WAWebPinMsgConstants',
-        ).getPinExpiryDuration;
-        window.require('WAWebPinMsgConstants').getPinExpiryDuration = () =>
-            duration;
+        const pinConstants = window.require('WAWebPinMsgConstants');
+        const originalFunction = pinConstants.getPinExpiryDuration;
+        pinConstants.getPinExpiryDuration = () => duration;
 
-        const response = await window
-            .require('WAWebSendPinMessageAction')
-            .sendPinInChatMsg(message, action, duration);
+        let response;
+        try {
+            response = await window
+                .require('WAWebSendPinMessageAction')
+                .sendPinInChatMsg({ msg: message, pinType: action });
+        } finally {
+            pinConstants.getPinExpiryDuration = originalFunction;
+        }
 
-        window.require('WAWebPinMsgConstants').getPinExpiryDuration =
-            originalFunction;
-
-        return response.messageSendResult === 'OK';
+        return response?.messageSendResult === 'OK';
     };
 
     window.WWebJS.getStatusModel = (status) => {
