@@ -1737,7 +1737,7 @@ declare namespace WAWebJS {
         labels?: string[];
         /** The contact's name, as saved by the current user */
         name?: string;
-        /** The name that the contact has configured to be shown publically */
+        /** The name that the contact has configured to be shown publicly */
         pushname: string;
         /** @todo missing documentation */
         sectionHeader: string;
@@ -2013,7 +2013,7 @@ declare namespace WAWebJS {
          * Updates available reactions to use in the channel
          *
          * Valid values for passing to the method are:
-         * 0 for NONE reactions to be avaliable
+         * 0 for NONE reactions to be available
          * 1 for BASIC reactions to be available: 👍, ❤️, 😂, 😮, 😢, 🙏
          * 2 for ALL reactions to be available
          */

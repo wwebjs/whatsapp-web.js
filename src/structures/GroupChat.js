@@ -72,7 +72,7 @@ class GroupChat extends Chat {
     /**
      * Adds a list of participants by ID to the group
      * @param {string|Array<string>} participantIds
-     * @param {AddParticipnatsOptions} options An object thay handles options for adding participants
+     * @param {AddParticipnatsOptions} options An object that handles options for adding participants
      * @returns {Promise<Object.<string, AddParticipantsResult>|string>} Returns an object with the resulting data or an error message as a string
      */
     async addParticipants(participantIds, options = {}) {
