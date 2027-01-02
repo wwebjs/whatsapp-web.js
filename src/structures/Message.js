@@ -228,7 +228,11 @@ class Message extends Base {
          * Indicates the mentions in the message body.
          * @type {string[]}
          */
-        this.mentionedIds = data.mentionedJidList || [];
+        this.mentionedIds = (data.mentionedJidList || []).map((m) =>
+            typeof m === 'object' && m !== null && (m._serialized || m.$1)
+                ? m._serialized || m.$1
+                : m,
+        );
 
         /**
          * @typedef {Object} GroupMention
