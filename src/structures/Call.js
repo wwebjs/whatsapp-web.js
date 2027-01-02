@@ -64,6 +64,17 @@ class Call extends Base {
     }
 
     /**
+     * End the call, if it is the active one
+     * @returns {Promise<boolean>} false if it could not be ended
+     */
+    async end() {
+        return this.client.pupPage.evaluate(
+            (id) => window.WWebJS.endCall(id),
+            this.id,
+        );
+    }
+
+    /**
      * Reject the call
      */
     async reject() {
